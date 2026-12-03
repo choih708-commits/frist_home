@@ -1,0 +1,143 @@
+/* 태양계 3D 페이지 전용 디자인 — 기준: 스타일.md (보라 테마) */
+
+/* ===== 3D 화면 ===== */
+.space-stage {
+  position: relative;
+  height: calc(100vh - 66px);
+  min-height: 420px;
+  overflow: hidden;
+  background: #02010a;
+}
+.space-canvas { position: absolute; inset: 0; }
+.space-canvas canvas { display: block; }
+.label-layer { position: absolute; inset: 0; pointer-events: none; }
+
+/* 행성 이름표 */
+.planet-label {
+  pointer-events: auto;
+  background: rgba(13, 8, 32, 0.62);
+  color: var(--text);
+  border: 1px solid #3d307a;
+  border-radius: 99px;
+  padding: 2px 10px;
+  font: inherit; font-size: 12px; font-weight: 600;
+  white-space: nowrap; cursor: pointer;
+  transition: border-color .2s, color .2s;
+}
+.planet-label:hover { border-color: var(--purple); }
+.planet-label.selected { border-color: var(--pink); color: var(--pink); }
+
+/* ===== 떠 있는 상자 (공통) ===== */
+.space-panel {
+  position: absolute; z-index: 5;
+  background: rgba(26, 18, 56, 0.72);
+  backdrop-filter: blur(10px);
+  border: 1px solid #2e2260;
+  border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* 왼쪽: 천체 고르기 */
+.space-list { top: 16px; left: 16px; width: 168px; padding: 14px 12px; }
+.space-list h2 { font-size: 1rem; color: var(--purple-light); margin: 0 0 10px 4px; }
+.body-list { display: flex; flex-direction: column; gap: 4px; }
+.body-btn {
+  display: flex; align-items: center; gap: 8px;
+  background: transparent; color: var(--text);
+  border: 1px solid transparent; border-radius: 9px;
+  padding: 6px 10px;
+  font: inherit; font-size: .92rem; text-align: left; cursor: pointer;
+}
+.body-btn span { width: 22px; text-align: center; }
+.body-btn:hover { background: var(--panel-2); }
+.body-btn.active { background: var(--purple); color: #fff; }
+.body-btn.home { margin-top: 6px; border-top-color: #2e2260; border-radius: 0 0 9px 9px; }
+
+/* 오른쪽: 천체 정보 */
+.space-info { top: 16px; right: 16px; width: 300px; padding: 18px 18px 16px; }
+.space-info[hidden] { display: none; }
+.info-close {
+  position: absolute; top: 10px; right: 10px;
+  width: 30px; height: 30px;
+  background: var(--panel-2); color: var(--text);
+  border: 1px solid #3d307a; border-radius: 50%;
+  cursor: pointer;
+}
+.info-close:hover { border-color: var(--pink); color: var(--pink); }
+.info-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; padding-right: 30px; }
+.info-icon { font-size: 2.2rem; }
+.info-head h3 { font-size: 1.3rem; color: var(--purple-light); }
+.info-type { color: var(--pink); font-size: .82rem; font-weight: 700; }
+.info-desc { color: var(--muted); font-size: .9rem; margin-bottom: 10px; }
+.info-facts { list-style: none; font-size: .88rem; margin-bottom: 12px; }
+.info-facts li {
+  display: flex; justify-content: space-between; gap: 10px;
+  padding: 5px 0; border-bottom: 1px solid #2e2260;
+}
+.info-facts span { color: var(--muted); white-space: nowrap; }
+.info-link { color: var(--pink); font-size: .88rem; font-weight: 700; text-decoration: none; }
+.info-link:hover { text-decoration: underline; }
+
+/* 아래: 조절 막대 */
+.space-controls {
+  left: 50%; bottom: 16px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center;
+  padding: 10px 16px;
+  max-width: calc(100% - 32px);
+}
+.space-btn {
+  background: var(--purple); color: #fff;
+  border: none; border-radius: 9px;
+  padding: 7px 14px;
+  font: inherit; font-weight: 700; cursor: pointer;
+}
+.space-btn:hover { background: #7c3aed; }
+.space-btn.is-paused { background: var(--pink); color: #1a0f2e; }
+.space-speed { display: flex; align-items: center; gap: 8px; font-size: .9rem; }
+.space-speed input { width: 140px; accent-color: var(--purple); }
+.space-speed b { color: var(--purple-light); min-width: 92px; font-size: .85rem; }
+.space-toggle { display: flex; align-items: center; gap: 5px; font-size: .88rem; cursor: pointer; }
+.space-toggle input { accent-color: var(--pink); }
+.sim-time { color: var(--muted); font-size: .85rem; min-width: 110px; }
+
+/* 왼쪽 아래 도움말 */
+.space-hint {
+  position: absolute; left: 16px; bottom: 16px; z-index: 4;
+  max-width: 330px;
+  color: var(--muted); font-size: .78rem; line-height: 1.5;
+  text-shadow: 0 1px 3px #000;
+  pointer-events: none;
+}
+
+/* 불러오는 중 / 오류 */
+.space-loading {
+  position: absolute; inset: 0; z-index: 10;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  background: #02010a;
+  color: var(--purple-light); text-align: center;
+}
+.space-loading[hidden] { display: none; }
+.space-spinner {
+  width: 46px; height: 46px;
+  border: 4px solid #2e2260; border-top-color: var(--pink);
+  border-radius: 50%;
+  animation: space-spin 1s linear infinite;
+}
+.space-loading.is-error .space-spinner { display: none; }
+.space-loading.is-error p { color: #fda4af; }
+@keyframes space-spin { to { transform: rotate(360deg); } }
+
+/* ===== 좁은 화면 (태블릿·휴대폰) ===== */
+@media (max-width: 1100px) {
+  .space-hint { display: none; }
+}
+@media (max-width: 760px) {
+  .space-list { left: 8px; right: 8px; top: 8px; width: auto; padding: 8px; }
+  .space-list h2 { display: none; }
+  .body-list { flex-direction: row; overflow-x: auto; }
+  .body-btn { flex: none; }
+  .body-btn.home { margin-top: 0; }
+  .space-info { top: auto; right: 8px; left: 8px; bottom: 128px; width: auto; max-height: 45%; overflow-y: auto; }
+  .space-controls { bottom: 8px; gap: 8px 12px; }
+  .space-speed input { width: 100px; }
+}

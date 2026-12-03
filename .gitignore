@@ -1,0 +1,15 @@
+# 윈도우·OneDrive가 만드는 파일
+Thumbs.db
+desktop.ini
+*.lnk
+
+# 엑셀이 파일을 열 때 만드는 임시 파일
+~$*
+
+# 작업 중 임시 파일
+*.new
+*.tmp
+*.log
+
+# Node.js
+node_modules/

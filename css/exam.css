@@ -1,0 +1,191 @@
+/* CBT 모의고사 (오른쪽 사이드바) 디자인 — 기준: 스타일.md (보라 테마) */
+
+/* ===== 사이드바 틀 ===== */
+.exam-drawer {
+  position: fixed; z-index: 30;
+  top: 0; right: 0; bottom: 0;
+  width: min(680px, 100%);
+  display: flex; flex-direction: column;
+  background: var(--panel);
+  border-left: 1px solid var(--purple);
+  box-shadow: -10px 0 40px rgba(0, 0, 0, 0.5);
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform .35s ease, visibility .35s;
+}
+.exam-drawer.open { transform: translateX(0); visibility: visible; }
+
+/* 사이드바가 열리면 본문을 왼쪽으로 비켜 줘요 (넓은 화면) */
+body { transition: padding-right .35s ease; }
+@media (min-width: 1280px) {
+  body.exam-open { padding-right: 680px; }
+}
+
+/* ===== 위쪽: 제목 · 남은 시간 · 닫기 ===== */
+.exam-head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px 18px;
+  background: var(--panel-2);
+  border-bottom: 1px solid #2e2260;
+}
+.exam-head-text { flex: 1; min-width: 0; }
+.exam-kind { color: var(--pink); font-size: .78rem; font-weight: 700; }
+.exam-title { font-size: 1.2rem; color: var(--purple-light); }
+.exam-timer {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700; font-size: 1.05rem;
+  background: #2f2460; border: 1px solid #3d307a; border-radius: 8px;
+  padding: 4px 10px;
+}
+.exam-timer:empty { display: none; }
+.exam-timer.warn { color: #fda4af; border-color: #f43f5e; animation: exam-blink 1s steps(2) infinite; }
+@keyframes exam-blink { 50% { opacity: .55; } }
+.exam-close {
+  width: 32px; height: 32px; flex: none;
+  background: transparent; color: var(--text);
+  border: 1px solid #3d307a; border-radius: 50%;
+  cursor: pointer;
+}
+.exam-close:hover { border-color: var(--pink); color: var(--pink); }
+
+.exam-body { flex: 1; overflow-y: auto; padding: 16px 18px 20px; }
+.exam-msg { color: var(--muted); }
+
+/* ===== 공통 버튼 ===== */
+.exam-btn {
+  background: var(--purple); color: #fff;
+  border: 1px solid var(--purple); border-radius: 10px;
+  padding: 9px 16px;
+  font: inherit; font-weight: 700; cursor: pointer;
+}
+.exam-btn:hover { background: #7c3aed; }
+.exam-btn.ghost { background: transparent; color: var(--text); border-color: #3d307a; }
+.exam-btn.ghost:hover { background: var(--panel-2); }
+.exam-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ===== 1. 수험자 안내 ===== */
+.exam-intro h3 { color: var(--purple-light); margin-bottom: 12px; }
+.exam-rules { list-style: none; margin-bottom: 14px; }
+.exam-rules li {
+  display: flex; justify-content: space-between;
+  padding: 8px 12px; margin-bottom: 6px;
+  background: var(--panel-2); border-radius: 8px;
+}
+.exam-rules span { color: var(--muted); }
+.exam-notes { padding-left: 18px; color: var(--muted); font-size: .9rem; margin-bottom: 18px; }
+.exam-notes li { margin-bottom: 4px; }
+.exam-notes b { color: var(--text); }
+kbd {
+  display: inline-block; min-width: 20px; text-align: center;
+  background: #2f2460; border: 1px solid #3d307a; border-bottom-width: 2px; border-radius: 4px;
+  padding: 0 4px; font-size: .8rem; color: var(--text);
+}
+.exam-start { width: 100%; padding: 12px; font-size: 1.05rem; }
+
+/* ===== 2. 시험 화면 ===== */
+.exam-progress {
+  display: flex; justify-content: space-between;
+  font-size: .88rem; color: var(--muted); margin-bottom: 10px;
+}
+.exam-progress b { color: var(--text); }
+.exam-question {
+  background: var(--panel-2);
+  border-left: 4px solid var(--purple);
+  border-radius: 12px;
+  padding: 14px 14px 10px;
+}
+.exam-qnum { color: var(--pink); font-weight: 700; }
+.exam-qtext { font-weight: 600; margin: 2px 0 12px; }
+.exam-opt {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; text-align: left;
+  background: #2f2460; color: var(--text);
+  border: 1px solid #3d307a; border-radius: 8px;
+  padding: 8px 12px; margin-bottom: 6px;
+  font: inherit; font-size: .93rem; cursor: pointer;
+}
+.exam-opt:hover { border-color: var(--purple); }
+.exam-opt .mark { color: var(--purple-light); font-size: 1.1rem; }
+.exam-opt.selected { background: var(--purple); border-color: var(--purple-light); color: #fff; }
+.exam-opt.selected .mark { color: #fff; }
+.exam-nav { display: flex; justify-content: space-between; margin-top: 12px; }
+
+/* 답안 표기란 (OMR 카드 느낌) */
+.omr {
+  border: 1px solid #3d307a; border-radius: 10px;
+  overflow: hidden;
+}
+.omr-title {
+  background: #2f2460; color: var(--purple-light);
+  font-size: .82rem; font-weight: 700; text-align: center;
+  padding: 5px;
+}
+.omr-row {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 10px;
+  border-top: 1px solid #2e2260;
+}
+.omr-row.current { background: rgba(139, 92, 246, 0.18); }
+.omr-num {
+  width: 34px; margin-right: 6px;
+  background: none; border: none; color: var(--muted);
+  font: inherit; font-weight: 700; cursor: pointer; text-align: left;
+}
+.omr-row.answered .omr-num { color: var(--text); }
+.omr-row.current .omr-num { color: var(--pink); }
+.omr-bubble {
+  width: 30px; height: 30px;
+  background: transparent; color: var(--muted);
+  border: 1px solid #3d307a; border-radius: 50%;
+  font: inherit; font-size: .95rem; cursor: pointer;
+}
+.omr-bubble:hover { border-color: var(--purple); color: var(--text); }
+.omr-bubble.filled { background: var(--purple-light); border-color: var(--purple-light); color: #1a0f2e; font-weight: 700; }
+.exam-submit { width: 100%; padding: 11px; margin-top: 10px; background: var(--pink); border-color: var(--pink); color: #1a0f2e; }
+.exam-submit:hover { background: #f0abfc; }
+
+/* ===== 3. 채점 결과 ===== */
+.exam-result { text-align: center; margin-bottom: 14px; }
+.exam-score { font-size: 1rem; color: var(--muted); }
+.exam-score b { font-size: 3rem; color: var(--text); line-height: 1.1; }
+.exam-pass { display: inline-block; font-weight: 700; border-radius: 99px; padding: 2px 14px; margin: 4px 0; }
+.exam-pass.pass { background: #14532d; color: #86efac; }
+.exam-pass.fail { background: #5b1a2e; color: #fda4af; }
+.exam-sub { color: var(--muted); font-size: .85rem; }
+
+.exam-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.exam-table th { color: var(--muted); font-weight: 600; font-size: .8rem; padding: 6px; border-bottom: 1px solid #3d307a; }
+.exam-table td { text-align: center; padding: 7px 6px; border-bottom: 1px solid #2e2260; }
+.exam-table tbody tr { cursor: pointer; }
+.exam-table tbody tr:hover { background: var(--panel-2); }
+.exam-table tr.active { background: rgba(232, 121, 249, 0.15); outline: 1px solid var(--pink); }
+.exam-table tr.ng td:nth-child(2) { color: #fda4af; }
+.exam-tip { color: var(--muted); font-size: .8rem; margin: 6px 0 10px; text-align: center; }
+
+.exam-review-card {
+  background: var(--panel-2); border-radius: 12px; padding: 14px;
+  border-left: 4px solid var(--pink);
+}
+.exam-review-card.ok { border-left-color: #22c55e; }
+.exam-review-card .q-num { color: var(--pink); font-size: .8rem; font-weight: 700; }
+.exam-review-card.ok .q-num { color: #86efac; }
+.exam-review-card .q-text { font-weight: 600; margin: 4px 0 10px; }
+.exam-perfect { text-align: center; padding: 14px; background: var(--panel-2); border-radius: 12px; }
+.exam-actions { display: flex; gap: 8px; justify-content: center; margin-top: 16px; }
+
+/* ===== 시험 화면 배치: 왼쪽 문제 · 오른쪽 답안 표기란 ===== */
+.exam-grid {
+  display: grid;
+  grid-template-columns: 1fr 210px;
+  gap: 16px;
+  align-items: start;
+}
+.exam-side { position: sticky; top: 0; }
+.exam-side .omr-row { padding: 6px 8px; gap: 4px; }
+.exam-side .omr-num { width: 26px; margin-right: 2px; }
+
+/* 좁은 화면(휴대폰)에서는 답안 표기란을 문제 아래로 */
+@media (max-width: 600px) {
+  .exam-grid { grid-template-columns: 1fr; }
+  .exam-side { position: static; }
+}
