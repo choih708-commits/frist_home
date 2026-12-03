@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>태양계 3D | 우주과학 탐구실</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/space-3d.css">
+  <!-- Three.js (3D 도구): 인터넷에서 불러와요 -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body class="page-3d">
+  <header>
+    <h1><a class="logo" href="index.html">🪐 우주과학 탐구실</a></h1>
+    <nav>
+      <a href="index.html">홈</a>
+      <a href="solar-system.html">태양계</a>
+      <a href="solar-3d.html" class="active">태양계 3D</a>
+      <a href="index.html#quiz">문제 풀기</a>
+    </nav>
+  </header>
+
+  <main class="space-stage" id="space-stage">
+    <!-- 3D 화면 (js/solar-3d.js가 그려요) -->
+    <div class="space-canvas" id="space-canvas"></div>
+
+    <!-- 불러오는 중 / 오류 안내 -->
+    <div class="space-loading" id="space-loading">
+      <div class="space-spinner"></div>
+      <p id="space-loading-text">우주를 만드는 중이에요…</p>
+    </div>
+
+    <!-- 왼쪽: 천체 고르기 -->
+    <div class="space-panel space-list">
+      <h2>🔭 천체 고르기</h2>
+      <div class="body-list" id="body-list"></div>
+    </div>
+
+    <!-- 오른쪽: 고른 천체 정보 -->
+    <div class="space-panel space-info" id="space-info" hidden></div>
+
+    <!-- 아래: 조절 막대 -->
+    <div class="space-panel space-controls">
+      <button type="button" class="space-btn" id="btn-pause">⏸ 멈춤</button>
+      <label class="space-speed">
+        <span>속도</span>
+        <input type="range" id="speed" min="0" max="100" value="50" aria-label="시간 흐르는 속도">
+        <b id="speed-label"></b>
+      </label>
+      <label class="space-toggle"><input type="checkbox" id="tg-orbits" checked> 궤도</label>
+      <label class="space-toggle"><input type="checkbox" id="tg-labels" checked> 이름표</label>
+      <label class="space-toggle"><input type="checkbox" id="tg-belts" checked> 소행성대</label>
+      <span class="sim-time" id="sim-time"></span>
+    </div>
+
+    <p class="space-hint">🖱 드래그: 돌려 보기 · 휠: 확대/축소 · 오른쪽 드래그: 옮기기 · 행성 클릭: 자세히 보기<br>
+      ※ 크기와 거리는 보기 쉽게 줄였어요. 실제 비율과 달라요.</p>
+  </main>
+
+  <footer>
+    &copy; 2026 우주과학 탐구실
+  </footer>
+
+  <script src="js/open-check.js"></script>
+  <script type="module" src="js/solar-3d.js"></script>
+</body>
+</html>

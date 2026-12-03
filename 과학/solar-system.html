@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>태양계 | 우주과학 탐구실</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/exam.css">
+</head>
+<body>
+  <header>
+    <h1><a class="logo" href="index.html">🪐 우주과학 탐구실</a></h1>
+    <nav>
+      <a href="index.html">홈</a>
+      <a href="solar-system.html" class="active">태양계</a>
+      <a href="solar-3d.html">태양계 3D</a>
+      <a href="index.html#quiz">문제 풀기</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div class="planet">☀️</div>
+    <h2>태양계 여행</h2>
+    <p>태양과 8개의 행성, 우리 동네 우주를 한 바퀴 돌아봐요.</p>
+  </div>
+
+  <div class="layout layout-full">
+    <main>
+      <section id="sun">
+        <h2>태양</h2>
+        <div class="block-1">
+          <div class="icon">☀️</div>
+          <p>태양은 태양계의 중심에 있는 별이에요. 태양계 전체 질량의 약 99.8%를 차지하고, 스스로 빛과 열을 내서 지구의 생명을 지켜 줘요. 행성들은 태양의 중력에 붙잡혀 태양 둘레를 돌고 있어요.</p>
+        </div>
+      </section>
+
+      <section id="planets">
+        <h2>행성</h2>
+        <nav class="tabs" role="tablist" aria-label="행성 종류">
+          <button class="tab active" role="tab" aria-selected="true" aria-controls="terrestrial" id="tab-terrestrial">🌍 지구형 행성</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="jovian" id="tab-jovian">🪐 목성형 행성</button>
+        </nav>
+
+        <div class="tab-panel active" id="terrestrial" role="tabpanel" aria-labelledby="tab-terrestrial">
+        <p class="lead">태양에 가까운 수성, 금성, 지구, 화성이에요. 크기가 작고 단단한 암석 표면을 가지고 있어요.</p>
+        <div class="grid-2">
+          <div class="card planet-card clickable" data-exam="mercury" data-sfx="mercury" role="button" tabindex="0">
+            <div class="icon">🪨</div>
+            <h3>수성</h3>
+            <p>태양에 가장 가깝고 가장 작은 행성이에요. 대기가 거의 없어 낮과 밤의 온도 차가 매우 커요.</p>
+            <ul class="facts">
+              <li><span>순서</span>1번째</li>
+              <li><span>공전 주기</span>약 88일</li>
+              <li><span>위성</span>0개</li>
+            </ul>
+            <span class="more">📝 CBT 모의고사 보기</span>
+          </div>
+          <div class="card planet-card clickable" data-quiz="venus" role="button" tabindex="0">
+            <div class="icon">🟡</div>
+            <h3>금성</h3>
+            <p>두꺼운 이산화탄소 대기 때문에 태양계에서 가장 뜨거운 행성이에요.</p>
+            <ul class="facts">
+              <li><span>순서</span>2번째</li>
+              <li><span>공전 주기</span>약 225일</li>
+              <li><span>위성</span>0개</li>
+            </ul>
+            <span class="more">🧩 눌러서 문제 풀기</span>
+          </div>
+          <div class="card planet-card">
+            <div class="icon">🌍</div>
+            <h3>지구</h3>
+            <p>액체 상태의 물이 있고 생명체가 사는 것으로 알려진 유일한 행성이에요.</p>
+            <ul class="facts">
+              <li><span>순서</span>3번째</li>
+              <li><span>공전 주기</span>약 365일</li>
+              <li><span>위성</span>1개 (달)</li>
+            </ul>
+          </div>
+          <div class="card planet-card">
+            <div class="icon">🔴</div>
+            <h3>화성</h3>
+            <p>표면의 산화철 때문에 붉게 보이는 '붉은 행성'이에요. 태양계에서 가장 높은 화산이 있어요.</p>
+            <ul class="facts">
+              <li><span>순서</span>4번째</li>
+              <li><span>공전 주기</span>약 687일</li>
+              <li><span>위성</span>2개</li>
+            </ul>
+          </div>
+        </div>
+        </div>
+
+        <div class="tab-panel" id="jovian" role="tabpanel" aria-labelledby="tab-jovian">
+        <p class="lead">바깥쪽의 목성, 토성, 천왕성, 해왕성이에요. 크기가 크고 주로 가스나 얼음으로 이루어져 있으며, 모두 고리를 가지고 있어요.</p>
+        <div class="grid-2">
+          <div class="card planet-card">
+            <div class="icon">🟠</div>
+            <h3>목성</h3>
+            <p>태양계에서 가장 큰 행성이에요. 거대한 폭풍인 '대적점'이 수백 년째 이어지고 있어요.</p>
+            <ul class="facts">
+              <li><span>순서</span>5번째</li>
+              <li><span>공전 주기</span>약 12년</li>
+              <li><span>위성</span>90개 이상</li>
+            </ul>
+          </div>
+          <div class="card planet-card">
+            <div class="icon">🪐</div>
+            <h3>토성</h3>
+            <p>얼음과 암석 조각으로 된 아름다운 고리를 가진 행성이에요.</p>
+            <ul class="facts">
+              <li><span>순서</span>6번째</li>
+              <li><span>공전 주기</span>약 29년</li>
+              <li><span>위성</span>140개 이상</li>
+            </ul>
+          </div>
+          <div class="card planet-card">
+            <div class="icon">🩵</div>
+            <h3>천왕성</h3>
+            <p>자전축이 거의 옆으로 누워 있어 굴러가듯 태양 둘레를 도는 행성이에요.</p>
+            <ul class="facts">
+              <li><span>순서</span>7번째</li>
+              <li><span>공전 주기</span>약 84년</li>
+              <li><span>위성</span>27개 이상</li>
+            </ul>
+          </div>
+          <div class="card planet-card">
+            <div class="icon">🔵</div>
+            <h3>해왕성</h3>
+            <p>태양에서 가장 먼 행성이에요. 태양계에서 가장 강한 바람이 불어요.</p>
+            <ul class="facts">
+              <li><span>순서</span>8번째</li>
+              <li><span>공전 주기</span>약 165년</li>
+              <li><span>위성</span>14개 이상</li>
+            </ul>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <section id="small">
+        <h2>작은 천체들</h2>
+        <div class="block-1">
+          <div class="icon">☄️</div>
+          <p>화성과 목성 사이에는 수많은 소행성이 모인 <strong>소행성대</strong>가 있어요. 해왕성 바깥에는 명왕성 같은 <strong>왜소행성</strong>과 얼음 천체들이 모인 <strong>카이퍼 벨트</strong>가 있고, 가끔 긴 꼬리를 그리며 다가오는 <strong>혜성</strong>도 볼 수 있어요.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 행성 문제 팝업 (내용은 js/solar.js가 채워요) -->
+  <dialog class="modal" id="quiz-modal" aria-labelledby="modal-title">
+    <button class="modal-close" type="button" aria-label="닫기">✕</button>
+    <h2 id="modal-title"></h2>
+    <div class="score" id="modal-score"></div>
+    <div id="modal-quiz"></div>
+  </dialog>
+
+  <!-- CBT 모의고사 오른쪽 사이드바 (내용은 js/exam.js가 채워요) -->
+  <div class="exam-drawer" id="exam-drawer" role="complementary" aria-label="CBT 모의고사" aria-hidden="true"></div>
+
+  <footer>
+    &copy; 2026 우주과학 탐구실
+  </footer>
+
+  <script src="js/open-check.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/solar.js"></script>
+  <script src="js/sfx.js"></script>
+  <script src="js/exam.js"></script>
+</body>
+</html>
