@@ -1,76 +1,47 @@
-// CBT 모의고사: 카드를 누르면 오른쪽 사이드바에서 시험처럼 풀어요.
+// CBT 모의고사 공통 코드
+// - createExam(...)  : 시험 화면(안내 → 시험 → 제출 → 채점)을 만드는 엔진.
+//                      태양계 페이지의 오른쪽 사이드바와 시험지 페이지(exam.html)가 함께 써요.
+// - 사이드바 연결    : 카드에 data-exam="구분 이름"을 붙이면 눌렀을 때 사이드바가 열려요. (예: data-exam="mercury")
 // - 문제는 data/quiz.csv에서 읽어요 (js/quiz.js의 loadQuizzes 사용).
-// - 카드에 data-exam="구분 이름"을 붙이면 연결돼요. (예: data-exam="mercury")
 // - 제출하기 전까지는 답을 바꿀 수 있고, 시간이 끝나면 자동으로 제출돼요.
-(function () {
-  const drawer = document.getElementById("exam-drawer");
-  if (!drawer) return;
 
-  const MARKS = ["①", "②", "③", "④"];
-  const SECONDS_PER_QUESTION = 60; // 문제당 제한 시간 (초)
-  const PASS_SCORE = 60; // 합격 기준 점수
+const EXAM_MARKS = ["①", "②", "③", "④"];
+const EXAM_SECONDS_PER_QUESTION = 60; // 문제당 제한 시간 (초)
+const EXAM_PASS_SCORE = 60; // 합격 기준 점수
 
+// 과목 이름·아이콘·설명 (quiz.csv의 '구분' 이름별). 여기에 없는 구분은 구분 이름 그대로 나와요.
+// 'all'은 모든 문제를 모은 전체 모의고사예요. 시험지 페이지와 전체 화면 CBT가 함께 써요.
+const EXAM_SETS = {
+  all: { icon: "🌌", name: "전체 모의고사", desc: "모든 과목의 문제를 한 번에" },
+  home: { icon: "🔭", name: "우주 종합", desc: "태양계와 은하 기본 상식" },
+  mercury: { icon: "🪨", name: "수성", desc: "태양에 가장 가까운 행성" },
+  venus: { icon: "🟡", name: "금성", desc: "가장 뜨겁고 밝은 행성" },
+};
+const examSetInfo = (key) => EXAM_SETS[key] || { icon: "📝", name: key, desc: "" };
+const examQuestionsOf = (groups, key) => (key === "all" ? Object.values(groups).flat() : groups[key] || []);
+
+// opts: { body, timerEl, onClose(), isActive(), askName }
+function createExam(opts) {
+  const { body, timerEl } = opts;
+  const MARKS = EXAM_MARKS;
   let exam = null; // 지금 보고 있는 시험
 
-  drawer.innerHTML = `
-    <div class="exam-head">
-      <div class="exam-head-text">
-        <p class="exam-kind">📝 CBT 모의고사</p>
-        <h2 class="exam-title"></h2>
-      </div>
-      <div class="exam-timer" title="남은 시간"></div>
-      <button type="button" class="exam-close" aria-label="닫기">✕</button>
-    </div>
-    <div class="exam-body"></div>
-  `;
-  const titleEl = drawer.querySelector(".exam-title");
-  const timerEl = drawer.querySelector(".exam-timer");
-  const body = drawer.querySelector(".exam-body");
-  drawer.querySelector(".exam-close").addEventListener("click", closeExam);
-
   const fmt = (sec) => `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
-  const isRunning = () => exam && exam.started && !exam.submitted;
+  const isRunning = () => !!(exam && exam.started && !exam.submitted);
 
-  // ===== 열기 / 닫기 =====
-  function openDrawer() {
-    drawer.classList.add("open");
-    drawer.setAttribute("aria-hidden", "false");
-    document.body.classList.add("exam-open");
+  // extra: { taker } — 수험자 이름을 밖에서 받은 경우 (전체 화면 CBT)
+  function load(questions, extra = {}) {
+    stopTimer();
+    timerEl.textContent = "";
+    timerEl.className = timerEl.className.replace(/\s*warn/g, "");
+    const taker = extra.taker ?? exam?.taker ?? "";
+    exam = { questions, answers: [], current: 0, timeLeft: 0, started: false, submitted: false, taker };
+    showIntro();
   }
 
-  function closeExam() {
-    if (isRunning() && !confirm("시험을 그만둘까요? 고른 답이 모두 사라져요.")) return;
+  function reset() {
     stopTimer();
     exam = null;
-    drawer.classList.remove("open");
-    drawer.setAttribute("aria-hidden", "true");
-    document.body.classList.remove("exam-open");
-  }
-
-  async function openExam(card) {
-    if (isRunning() && !confirm("보고 있던 시험을 그만두고 새로 열까요?")) return;
-    stopTimer();
-    const icon = card.querySelector(".icon")?.textContent.trim() || "📝";
-    const name = card.querySelector("h3")?.textContent.trim() || "";
-    titleEl.textContent = `${icon} ${name}`;
-    timerEl.textContent = "";
-    timerEl.className = "exam-timer";
-    openDrawer();
-    body.innerHTML = '<p class="exam-msg">문제를 불러오는 중이에요…</p>';
-
-    try {
-      const groups = await loadQuizzes();
-      const questions = groups[card.dataset.exam] || [];
-      if (!questions.length) {
-        body.innerHTML = '<p class="quiz-error">아직 이 행성의 문제가 없어요.</p>';
-        return;
-      }
-      exam = { name, questions, answers: [], current: 0, timeLeft: 0, started: false, submitted: false };
-      showIntro();
-    } catch (err) {
-      console.error(err);
-      showQuizError(body);
-    }
   }
 
   // ===== 1. 수험자 안내 =====
@@ -79,33 +50,46 @@
     body.innerHTML = `
       <div class="exam-intro">
         <h3>수험자 안내</h3>
+        ${opts.askName ? `
+        <label class="exam-name">
+          <span>수험자 이름 <small>(선택)</small></span>
+          <input type="text" maxlength="20" placeholder="이름을 쓰면 성적표에 나와요" autocomplete="off">
+        </label>` : ""}
         <ul class="exam-rules">
           <li><span>문항 수</span><b>${n}문제</b></li>
-          <li><span>제한 시간</span><b>${fmt(n * SECONDS_PER_QUESTION)}</b></li>
-          <li><span>합격 기준</span><b>${PASS_SCORE}점 이상</b></li>
+          <li><span>제한 시간</span><b>${fmt(n * EXAM_SECONDS_PER_QUESTION)}</b></li>
+          <li><span>합격 기준</span><b>${EXAM_PASS_SCORE}점 이상</b></li>
         </ul>
         <ul class="exam-notes">
           <li>답은 <b>제출하기 전까지</b> 몇 번이든 바꿀 수 있어요.</li>
-          <li>오른쪽 아래 <b>답안 표기란</b>에서 바로 답을 고르거나 문제로 이동할 수 있어요.</li>
+          <li>오른쪽 <b>답안 표기란</b>에서 바로 답을 고르거나 문제로 이동할 수 있어요.</li>
           <li>시간이 끝나면 <b>자동으로 제출</b>돼요.</li>
           <li>키보드: <kbd>1</kbd>~<kbd>4</kbd> 답 고르기, <kbd>←</kbd> <kbd>→</kbd> 문제 이동</li>
         </ul>
         <button type="button" class="exam-btn exam-start">▶ 시험 시작</button>
       </div>
     `;
+    const nameInput = body.querySelector(".exam-name input");
+    if (nameInput) {
+      nameInput.value = exam.taker;
+      nameInput.addEventListener("keydown", (e) => { if (e.key === "Enter") startExam(); });
+    }
     body.querySelector(".exam-start").addEventListener("click", startExam);
     body.querySelector(".exam-start").focus();
   }
 
   // ===== 2. 시험 보기 =====
   function startExam() {
+    const nameInput = body.querySelector(".exam-name input");
+    if (nameInput) exam.taker = nameInput.value.trim();
     const n = exam.questions.length;
     exam.answers = new Array(n).fill(null);
     exam.current = 0;
-    exam.timeLeft = n * SECONDS_PER_QUESTION;
+    exam.timeLeft = n * EXAM_SECONDS_PER_QUESTION;
     exam.totalTime = exam.timeLeft;
     exam.started = true;
     exam.submitted = false;
+    exam.timeUp = false;
     updateTimer();
     exam.timer = setInterval(() => {
       exam.timeLeft--;
@@ -169,7 +153,7 @@
     `;
     body.querySelector(".exam-qtext").textContent = item.q;
 
-    const opts = body.querySelector(".exam-options");
+    const opts2 = body.querySelector(".exam-options");
     item.options.forEach((text, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -177,7 +161,7 @@
       btn.innerHTML = `<span class="mark">${MARKS[idx]}</span><span class="txt"></span>`;
       btn.querySelector(".txt").textContent = text;
       btn.addEventListener("click", () => choose(current, idx));
-      opts.appendChild(btn);
+      opts2.appendChild(btn);
     });
 
     const rows = body.querySelector(".omr-rows");
@@ -226,11 +210,12 @@
     const n = questions.length;
     const correct = questions.filter((q, i) => answers[i] === q.answer).length;
     const score = Math.round((correct / n) * 100);
-    const pass = score >= PASS_SCORE;
+    const pass = score >= EXAM_PASS_SCORE;
     const used = exam.totalTime - Math.max(0, exam.timeLeft);
 
     body.innerHTML = `
       <div class="exam-result">
+        <p class="exam-taker"></p>
         <div class="exam-score"><b>${score}</b>점</div>
         <p class="exam-pass ${pass ? "pass" : "fail"}">${pass ? "합격 🎉" : "불합격"}</p>
         <p class="exam-sub">${n}문제 중 ${correct}문제 정답 · 걸린 시간 ${fmt(used)}${exam.timeUp ? " · 시간이 끝나 자동 제출" : ""}</p>
@@ -243,9 +228,12 @@
       <div class="exam-review"></div>
       <div class="exam-actions">
         <button type="button" class="exam-btn retry">🔄 다시 응시</button>
-        <button type="button" class="exam-btn ghost done">닫기</button>
+        <button type="button" class="exam-btn ghost done">${opts.closeLabel || "닫기"}</button>
       </div>
     `;
+    const takerEl = body.querySelector(".exam-taker");
+    takerEl.textContent = exam.taker ? `${exam.taker} 님의 성적` : "";
+    takerEl.hidden = !exam.taker;
 
     const tbody = body.querySelector("tbody");
     const rowsEls = [];
@@ -272,7 +260,7 @@
     else body.querySelector(".exam-review").innerHTML = '<p class="exam-perfect">🏆 모두 맞혔어요! 틀린 문제가 없어요.</p>';
 
     body.querySelector(".retry").addEventListener("click", showIntro);
-    body.querySelector(".done").addEventListener("click", closeExam);
+    body.querySelector(".done").addEventListener("click", () => opts.onClose && opts.onClose());
   }
 
   function showReview(i, rowsEls) {
@@ -303,16 +291,81 @@
 
   // ===== 키보드 (시험 중에만) =====
   document.addEventListener("keydown", (e) => {
-    if (!drawer.classList.contains("open")) return;
-    if (e.key === "Escape") { closeExam(); return; }
+    if (opts.isActive && !opts.isActive()) return;
     if (!isRunning() || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.matches && e.target.matches("input, textarea")) return;
     const n = exam.questions[exam.current].options.length;
     if (/^[1-4]$/.test(e.key) && Number(e.key) <= n) choose(exam.current, Number(e.key) - 1);
     else if (e.key === "ArrowRight") goTo(exam.current + 1);
     else if (e.key === "ArrowLeft") goTo(exam.current - 1);
   });
 
-  // ===== 카드 연결 =====
+  return { load, reset, isRunning };
+}
+
+// ===== 태양계 페이지: 오른쪽 사이드바 =====
+(function () {
+  const drawer = document.getElementById("exam-drawer");
+  if (!drawer) return;
+
+  drawer.innerHTML = `
+    <div class="exam-head">
+      <div class="exam-head-text">
+        <p class="exam-kind">📝 CBT 모의고사</p>
+        <h2 class="exam-title"></h2>
+      </div>
+      <div class="exam-timer" title="남은 시간"></div>
+      <button type="button" class="exam-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="exam-body"></div>
+  `;
+  const titleEl = drawer.querySelector(".exam-title");
+  const timerEl = drawer.querySelector(".exam-timer");
+  const body = drawer.querySelector(".exam-body");
+  const isOpen = () => drawer.classList.contains("open");
+
+  const engine = createExam({ body, timerEl, onClose: closeExam, isActive: isOpen });
+  drawer.querySelector(".exam-close").addEventListener("click", closeExam);
+
+  function closeExam() {
+    if (engine.isRunning() && !confirm("시험을 그만둘까요? 고른 답이 모두 사라져요.")) return;
+    engine.reset();
+    drawer.classList.remove("open");
+    drawer.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("exam-open");
+  }
+
+  async function openExam(card) {
+    if (engine.isRunning() && !confirm("보고 있던 시험을 그만두고 새로 열까요?")) return;
+    engine.reset();
+    const icon = card.querySelector(".icon")?.textContent.trim() || "📝";
+    const name = card.querySelector("h3")?.textContent.trim() || "";
+    titleEl.textContent = `${icon} ${name}`;
+    timerEl.textContent = "";
+    timerEl.className = "exam-timer";
+    drawer.classList.add("open");
+    drawer.setAttribute("aria-hidden", "false");
+    document.body.classList.add("exam-open");
+    body.innerHTML = '<p class="exam-msg">문제를 불러오는 중이에요…</p>';
+
+    try {
+      const groups = await loadQuizzes();
+      const questions = groups[card.dataset.exam] || [];
+      if (!questions.length) {
+        body.innerHTML = '<p class="quiz-error">아직 이 행성의 문제가 없어요.</p>';
+        return;
+      }
+      engine.load(questions);
+    } catch (err) {
+      console.error(err);
+      showQuizError(body);
+    }
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (isOpen() && e.key === "Escape") closeExam();
+  });
+
   document.querySelectorAll("[data-exam]").forEach((card) => {
     card.addEventListener("click", () => openExam(card));
     card.addEventListener("keydown", (e) => {

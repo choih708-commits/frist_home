@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CBT 시험지 | choi 과학 탐구실</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/exam.css">
+</head>
+<body class="exam-page">
+  <header>
+    <h1><a class="logo" href="index.html">🪐 choi 과학 탐구실</a></h1>
+    <nav>
+      <a href="index.html">홈</a>
+      <a href="solar-system.html">태양계</a>
+      <a href="solar-3d.html">태양계 3D</a>
+      <a href="index.html#quiz">문제 풀기</a>
+      <a href="exam.html" class="active">시험지</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div class="planet">📝</div>
+    <h2>CBT 시험지</h2>
+    <p>과목을 골라 실제 컴퓨터 시험처럼 풀어 봐요.</p>
+  </div>
+
+  <main class="exam-wrap">
+    <!-- 1. 과목 고르기 (카드는 js/exam-page.js가 quiz.csv를 읽어서 만들어요) -->
+    <section id="exam-pick" aria-labelledby="pick-title">
+      <h2 id="pick-title">과목 선택</h2>
+      <a class="cbt-link" href="cbt.html">
+        <span class="cbt-link-icon">🖥</span>
+        <span><b>CBT 시험장 (전체 화면)</b><br>메뉴 없이 화면 전체가 시험장이 돼요. 실제 시험처럼 보고 싶을 때!</span>
+        <span class="cbt-link-go">입장 ▶</span>
+      </a>
+      <div class="exam-sets" id="exam-sets">
+        <p class="exam-msg">문제를 불러오는 중이에요…</p>
+      </div>
+    </section>
+
+    <!-- 2. 시험지 (안내 → 시험 → 채점은 js/exam.js의 createExam이 채워요) -->
+    <section id="exam-sheet" class="exam-paper" hidden aria-label="시험지">
+      <div class="exam-head">
+        <div class="exam-head-text">
+          <p class="exam-kind">📝 CBT 모의고사</p>
+          <h2 class="exam-title"></h2>
+        </div>
+        <div class="exam-timer" title="남은 시간"></div>
+        <button type="button" class="exam-btn ghost exam-back">☰ 과목 목록</button>
+      </div>
+      <div class="exam-body"></div>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2026 choi 과학 탐구실
+  </footer>
+
+  <script src="js/open-check.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/exam.js"></script>
+  <script src="js/exam-page.js"></script>
+</body>
+</html>
